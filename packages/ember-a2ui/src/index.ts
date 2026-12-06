@@ -25,6 +25,7 @@ export type {
 } from './define-component.ts';
 export { HostRegistry } from './utils/host-registry.ts';
 export { EmberHost } from './utils/ember-host.ts';
+export type { AccessibilityTargetModifier } from './utils/host-accessibility.ts';
 
 // Schema building blocks (v1.0 flavour) so custom catalog entries do not need
 // their own `zod` / `@a2ui/web_core` dependency. For v0.9 schemas import from

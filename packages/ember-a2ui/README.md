@@ -189,10 +189,26 @@ nodes with `<A2uiNode @node={{child}} />`. `extendBasicCatalog` accepts
 `ember-a2ui` package re-exports `z` and the v1.0 `Dynamic*Schema`, `ChildSchema`,
 `ChildListSchema` and `ActionSchema` helpers.
 
+The host element of a Glimmer component applies the node's `@accessibility`
+attributes and validation state, as the basic catalog's elements do: `live`
+and `hidden` (with `inert`) go on the host, while the label, description and
+`aria-invalid` go on the element you mark with the `@accessibilityTarget`
+modifier. Mark the element showing validation errors with
+`@validationErrorsTarget` so the target is `aria-describedby` it. Without a
+target the host labels itself as a `role="group"`.
+
+```gts
+<template>
+  <label>
+    {{@props.label}}
+    <input {{@accessibilityTarget}} value={{@props.value}} />
+  </label>
+  <p {{@validationErrorsTarget}}>{{@props.validationErrors}}</p>
+</template>
+```
+
 ## Limitations
 
-- The `@accessibility` property is not applied to custom components hosted
-  through `defineEmberComponent`; handle accessibility inside your component.
 - The re-exported schema helpers (`DynamicStringSchema`, ...) are the v1.0
   flavour. For v0.9 custom schemas import from `@a2ui/web_core/v0_9`.
 - No server-side rendering (the renderer relies on custom elements and the DOM).

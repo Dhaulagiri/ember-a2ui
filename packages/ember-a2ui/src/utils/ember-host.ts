@@ -3,8 +3,13 @@ import type {
   ComponentNode,
   SurfaceModel,
 } from '@a2ui/web_core';
-import type { A2uiWebComponentElement } from '@a2ui/web_core/universal';
+import {
+  bindHostAccessibility,
+  dispatchA2uiElementConnected,
+  type A2uiWebComponentElement,
+} from '@a2ui/web_core/universal';
 import { HostRegistry } from './host-registry.ts';
+import { hostTargetsOf } from './host-accessibility.ts';
 
 /**
  * The custom element that stands in the DOM for a node implemented as a
@@ -12,15 +17,25 @@ import { HostRegistry } from './host-registry.ts';
  * implementation: when a Lit parent creates it and assigns `.node`, it
  * registers with its surface's `HostRegistry`, and the surface portals the
  * Glimmer content into it.
+ *
+ * The host applies the node's `accessibility` attributes and validation state
+ * itself, so every Glimmer implementation gets them; a component marks the
+ * elements they belong on with `@accessibilityTarget` and
+ * `@validationErrorsTarget`.
  */
 export class EmberHost extends HTMLElement implements A2uiWebComponentElement {
+  /** @deprecated Assign `node` instead. */
   context?: ComponentContext;
   #node?: ComponentNode;
   #registry?: HostRegistry;
+  #accessibilityNode?: ComponentNode;
+  #stopAccessibility?: () => void;
 
   connectedCallback(): void {
     this.style.display = 'contents';
     this.#register();
+    this.#bindAccessibility();
+    dispatchA2uiElementConnected(this);
   }
 
   disconnectedCallback(): void {
@@ -30,6 +45,7 @@ export class EmberHost extends HTMLElement implements A2uiWebComponentElement {
       if (!this.isConnected) {
         this.#registry?.delete(this);
         this.#registry = undefined;
+        this.#unbindAccessibility();
       }
     });
   }
@@ -38,6 +54,7 @@ export class EmberHost extends HTMLElement implements A2uiWebComponentElement {
     this.#node = node;
     this.context = node?.context;
     this.#register();
+    this.#bindAccessibility();
   }
 
   get node(): ComponentNode | undefined {
@@ -55,5 +72,26 @@ export class EmberHost extends HTMLElement implements A2uiWebComponentElement {
     if (this.#registry !== registry) this.#registry?.delete(this);
     this.#registry = registry;
     registry.add(this, node);
+  }
+
+  /** Keeps the ARIA attributes in step with the node while connected. */
+  #bindAccessibility(): void {
+    const node = this.#node;
+    if (!this.isConnected || node === this.#accessibilityNode) return;
+    this.#unbindAccessibility();
+    this.#accessibilityNode = node;
+    if (node) {
+      this.#stopAccessibility = bindHostAccessibility(
+        this,
+        node,
+        hostTargetsOf(node),
+      );
+    }
+  }
+
+  #unbindAccessibility(): void {
+    this.#stopAccessibility?.();
+    this.#stopAccessibility = undefined;
+    this.#accessibilityNode = undefined;
   }
 }
