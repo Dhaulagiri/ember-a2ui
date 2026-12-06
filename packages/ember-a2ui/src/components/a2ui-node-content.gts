@@ -6,6 +6,7 @@ import {
   type ComponentNode,
 } from '@a2ui/web_core';
 import { SignalCell } from '../utils/signal-bridge.ts';
+import { hostTargetsOf } from '../utils/host-accessibility.ts';
 import type {
   EmberCatalogComponent,
   EmberComponentArgs,
@@ -74,6 +75,8 @@ export default class A2uiNodeContent extends Component<A2uiNodeContentSignature>
     return this.cell.value;
   }
 
+  targets = hostTargetsOf(this.args.node);
+
   get props(): EmberComponentArgs['props'] {
     return toViewProps(this.cell.value);
   }
@@ -97,6 +100,8 @@ export default class A2uiNodeContent extends Component<A2uiNodeContentSignature>
         @bindings={{this.bindings}}
         @node={{@node}}
         @buildChild={{this.buildChild}}
+        @accessibilityTarget={{this.targets.accessibilityTarget}}
+        @validationErrorsTarget={{this.targets.validationErrorsTarget}}
       />
     {{/let}}
   </template>

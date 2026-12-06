@@ -14,6 +14,7 @@ import {
   type WebComponentImplementation,
 } from '@a2ui/web_core/universal';
 import { EmberHost } from './utils/ember-host.ts';
+import type { AccessibilityTargetModifier } from './utils/host-accessibility.ts';
 
 /** Arguments every Glimmer catalog component receives. */
 export interface EmberComponentArgs<
@@ -40,6 +41,15 @@ export interface EmberComponentArgs<
     ref: string | ComponentNode,
     basePath?: string,
   ) => ComponentNode | undefined;
+  /**
+   * Modifier for the element that carries the node's `accessibility` label
+   * and description and its validation state (`aria-invalid`,
+   * `aria-describedby`): `<input {{@accessibilityTarget}} />`. Without it the
+   * host element labels itself as a `role="group"`.
+   */
+  accessibilityTarget: AccessibilityTargetModifier;
+  /** Modifier for the element that shows the node's validation errors. */
+  validationErrorsTarget: AccessibilityTargetModifier;
 }
 
 export interface EmberComponentSignature<

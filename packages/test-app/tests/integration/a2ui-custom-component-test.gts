@@ -4,6 +4,7 @@ import type { TOC } from '@ember/component/template-only';
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'test-app/tests/helpers';
 import { render, click, waitUntil, settled } from '@ember/test-helpers';
+import { A2UI_ELEMENT_CONNECTED_EVENT } from '@a2ui/web_core/universal';
 import {
   A2uiNode,
   A2uiSession,
@@ -154,5 +155,119 @@ module('Integration | a2ui custom Glimmer components', function (hooks) {
     await settled();
     assert.dom('[data-test-stat-card]').doesNotExist();
     session.dispose();
+  });
+
+  test('the host applies accessibility attributes to the marked target, or to itself', async function (assert) {
+    const LabelledField: TOC<EmberComponentSignature> = <template>
+      <div data-test-field>
+        <label>Email <input data-test-input {{@accessibilityTarget}} /></label>
+      </div>
+    </template>;
+    const Plain: TOC<EmberComponentSignature> = <template>
+      <div data-test-plain>plain</div>
+    </template>;
+    const catalog = extendBasicCatalog(CATALOG_ID, [
+      defineEmberComponent({
+        name: 'LabelledField',
+        schema: z.object({}),
+        component: LabelledField,
+      }),
+      defineEmberComponent({
+        name: 'Plain',
+        schema: z.object({}),
+        component: Plain,
+      }),
+    ]);
+    const session = new A2uiSession({ catalogs: [catalog] });
+    const connected: string[] = [];
+    const onConnected = (event: Event) => {
+      const host = event.target as HTMLElement & {
+        node?: { componentId: string };
+      };
+      connected.push(host.node?.componentId ?? '?');
+    };
+    document.addEventListener(A2UI_ELEMENT_CONNECTED_EVENT, onConnected);
+
+    try {
+      await render(<template><A2uiSurfaces @session={{session}} /></template>);
+      session.processMessages([
+        {
+          version: '1.0',
+          createSurface: { surfaceId: 's1', catalogId: CATALOG_ID },
+        },
+        {
+          version: '1.0',
+          updateComponents: {
+            surfaceId: 's1',
+            components: [
+              { id: 'root', component: 'Column', children: ['field', 'plain'] },
+              {
+                id: 'field',
+                component: 'LabelledField',
+                '@accessibility': { label: 'Email', description: 'Work email' },
+              },
+              {
+                id: 'plain',
+                component: 'Plain',
+                '@accessibility': { label: 'Summary', live: 'polite' },
+              },
+            ],
+          },
+        },
+      ]);
+      await settled();
+      await waitUntil(() => document.querySelector('[data-test-plain]'), {
+        timeout: 3000,
+      });
+
+      assert.dom('[data-test-input]').hasAttribute('aria-label', 'Email');
+      assert
+        .dom('[data-test-input]')
+        .hasAttribute('aria-description', 'Work email');
+      assert.dom('a2ui-ember-labelledfield').doesNotHaveAttribute('aria-label');
+
+      const plainHost = document.querySelector('a2ui-ember-plain');
+      assert.dom(plainHost).hasAttribute('role', 'group');
+      assert.dom(plainHost).hasAttribute('aria-label', 'Summary');
+      assert.dom(plainHost).hasAttribute('aria-live', 'polite');
+
+      session.processMessages({
+        version: '1.0',
+        updateComponents: {
+          surfaceId: 's1',
+          components: [
+            {
+              id: 'plain',
+              component: 'Plain',
+              '@accessibility': { label: 'Summary', hidden: true },
+            },
+          ],
+        },
+      });
+      await settled();
+      await waitUntil(
+        () =>
+          document
+            .querySelector('a2ui-ember-plain')
+            ?.getAttribute('aria-hidden') === 'true',
+        { timeout: 3000 },
+      );
+      assert.dom('a2ui-ember-plain').hasAttribute('inert');
+      assert.dom('a2ui-ember-plain').doesNotHaveAttribute('aria-live');
+
+      assert.deepEqual(
+        ['root', 'field', 'plain'].filter((id) => connected.includes(id)),
+        ['root', 'field', 'plain'],
+        'every element announces its connection',
+      );
+      assert.strictEqual(
+        connected.filter((id) => id === 'field').length,
+        1,
+        'once per element',
+      );
+    } finally {
+      document.removeEventListener(A2UI_ELEMENT_CONNECTED_EVENT, onConnected);
+      session.dispose();
+    }
   });
 });

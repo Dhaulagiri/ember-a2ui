@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Copies A2UI's framework adapter conformance suites into the test app.
 
-The suites live in google/A2UI under conformance/core. They're pinned to the
-commit that published the @a2ui/web_core version this repo depends on, since
-newer cases can test behavior that version doesn't have. Bump COMMIT with
-@a2ui/web_core and run this again:
+The suites live in google/A2UI under conformance/core and conformance/adapter.
+They're pinned to the commit that published the @a2ui/web_core version this
+repo depends on, since newer cases can test behavior that version doesn't have.
+Bump COMMIT with @a2ui/web_core and run this again:
 
     python3 scripts/sync-conformance.py
 
@@ -17,13 +17,14 @@ import urllib.request
 
 import yaml
 
-# chore(release): bump npm package versions for release (#3811), which
-# published @a2ui/web_core 0.15.0.
-COMMIT = "4fdc4c63"
+# chore(release): prepare Dart, Swift, Python, and npm releases (#4485), which
+# published @a2ui/web_core 0.17.0.
+COMMIT = "f30d0c1b"
 REPO = "google/A2UI"
 SUITES = {
     "adapter": "conformance/core/adapter_conformance.yaml",
     "accessibility": "conformance/core/accessibility.yaml",
+    "adapterV09": "conformance/adapter/adapter_conformance_v0_9.yaml",
 }
 
 out = pathlib.Path(__file__).resolve().parent.parent / (
@@ -42,6 +43,7 @@ out.write_text(
     "// (Apache-2.0). Don't edit; run the script.\n"
     f"export const source = {json.dumps(source, indent=2)};\n\n"
     f"export const adapterCases: unknown[] = {json.dumps(data['adapter'], indent=2, ensure_ascii=False)};\n\n"
-    f"export const accessibilityCases: unknown[] = {json.dumps(data['accessibility'], indent=2, ensure_ascii=False)};\n"
+    f"export const accessibilityCases: unknown[] = {json.dumps(data['accessibility'], indent=2, ensure_ascii=False)};\n\n"
+    f"export const adapterV09Cases: unknown[] = {json.dumps(data['adapterV09'], indent=2, ensure_ascii=False)};\n"
 )
 print(f"Wrote {out} from {REPO}@{COMMIT}")

@@ -6,12 +6,12 @@ with Google or the A2UI project.
 
 ## Supported protocol versions
 
-| A2UI version | Supported | Notes                                                                                                                                                                                                                     |
-| ------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| v0.8         | No        | Not supported. `@a2ui/web_core` can parse v0.8 envelopes, but this renderer ships no v0.8 catalog, so surfaces cannot be created.                                                                                         |
-| v0.9         | Yes       | Default `basicCatalog` for v0.9 is registered.                                                                                                                                                                            |
-| v0.9.1       | Yes       | `"version": "v0.9.1"` messages are accepted by `@a2ui/web_core` 0.15.0 and rendered with the v0.9 basic catalog (the surface reports protocol version `v0.9`). The bare form `"0.9.1"` is rejected by the core validator. |
-| v1.0         | Yes       | Default `basicCatalog` for v1.0 is registered.                                                                                                                                                                            |
+| A2UI version | Supported | Notes                                                                                                                                                                                                                       |
+| ------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v0.8         | No        | Not supported. `@a2ui/web_core` can parse v0.8 envelopes, but this renderer ships no v0.8 catalog, so surfaces cannot be created.                                                                                           |
+| v0.9         | Yes       | Default `basicCatalog` for v0.9 is registered.                                                                                                                                                                              |
+| v0.9.1       | Yes       | `"version": "v0.9.1"` messages are accepted by `@a2ui/web_core` 0.17.0 and rendered with the v0.9 basic catalog (the surface reports protocol version `v0.9.1`). The bare form `"0.9.1"` is rejected by the core validator. |
+| v1.0         | Yes       | Default `basicCatalog` for v1.0 is registered.                                                                                                                                                                              |
 
 Messages must carry a `version` field (`"v0.9"`, `"v0.9.1"` or `"1.0"`). The
 session registers the v1.0 and v0.9 basic catalogs by default; pass
@@ -126,6 +126,20 @@ request; it returns `{ a2uiRendererCapabilities, a2uiRendererDataModel }`, so
 the agent knows which catalogs the client supports and sees the current data
 model of surfaces that set `sendDataModel`.
 
+Other renderer-to-agent messages (calls to agent functions, answers to the
+agent's function calls, and errors) go to the `outboundListener` of
+`MessageProcessor`. Pass it, or any other `MessageProcessor` option such as
+`validationConfig`, as `processorOptions`:
+
+```ts
+const session = new A2uiSession({
+  onAction,
+  processorOptions: {
+    outboundListener: (message) => sendToAgent(message),
+  },
+});
+```
+
 ## Custom Glimmer components
 
 Add your own catalog entries rendered by Glimmer components:
@@ -175,13 +189,28 @@ nodes with `<A2uiNode @node={{child}} />`. `extendBasicCatalog` accepts
 `ember-a2ui` package re-exports `z` and the v1.0 `Dynamic*Schema`, `ChildSchema`,
 `ChildListSchema` and `ActionSchema` helpers.
 
+The host element of a Glimmer component applies the node's `@accessibility`
+attributes and validation state, as the basic catalog's elements do: `live`
+and `hidden` (with `inert`) go on the host, while the label, description and
+`aria-invalid` go on the element you mark with the `@accessibilityTarget`
+modifier. Mark the element showing validation errors with
+`@validationErrorsTarget` so the target is `aria-describedby` it. Without a
+target the host labels itself as a `role="group"`.
+
+```gts
+<template>
+  <label>
+    {{@props.label}}
+    <input {{@accessibilityTarget}} value={{@props.value}} />
+  </label>
+  <p {{@validationErrorsTarget}}>{{@props.validationErrors}}</p>
+</template>
+```
+
 ## Limitations
 
-- The `@accessibility` property is not applied to custom components hosted
-  through `defineEmberComponent`; handle accessibility inside your component.
 - The re-exported schema helpers (`DynamicStringSchema`, ...) are the v1.0
   flavour. For v0.9 custom schemas import from `@a2ui/web_core/v0_9`.
-- There is no conformance test harness yet.
 - No server-side rendering (the renderer relies on custom elements and the DOM).
 - v0.8 is not supported.
 
