@@ -37,6 +37,11 @@ export interface A2uiSessionOptions {
    * markdown renderer). Defaults to false.
    */
   skipGlobalSetup?: boolean;
+  /**
+   * Passed to `MessageProcessor` as is: `validationConfig`,
+   * `outboundListener`, `errorHandler` and the rest.
+   */
+  processorOptions?: ConstructorParameters<typeof MessageProcessor>[2];
 }
 
 function wireVersion(surface: SurfaceModel | undefined): string {
@@ -81,6 +86,7 @@ export class A2uiSession {
             });
           }
         : undefined,
+      options.processorOptions,
     );
 
     this.#subscriptions = [

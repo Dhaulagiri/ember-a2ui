@@ -138,6 +138,20 @@ request; it returns `{ a2uiRendererCapabilities, a2uiRendererDataModel }`, so
 the agent knows which catalogs the client supports and sees the current data
 model of surfaces that set `sendDataModel`.
 
+Other renderer-to-agent messages (calls to agent functions, answers to the
+agent's function calls, and errors) go to the `outboundListener` of
+`MessageProcessor`. Pass it, or any other `MessageProcessor` option such as
+`validationConfig`, as `processorOptions`:
+
+```ts
+const session = new A2uiSession({
+  onAction,
+  processorOptions: {
+    outboundListener: (message) => sendToAgent(message),
+  },
+});
+```
+
 ## Custom Glimmer components
 
 Add your own catalog entries rendered by Glimmer components:
