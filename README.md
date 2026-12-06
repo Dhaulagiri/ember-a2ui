@@ -18,12 +18,12 @@ editor and shareable links.
 
 ## Supported protocol versions
 
-| A2UI version | Supported | Notes                                                                                                                                                                                                                     |
-| ------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| v0.8         | No        | Not supported. `@a2ui/web_core` can parse v0.8 envelopes, but this renderer ships no v0.8 catalog, so surfaces cannot be created.                                                                                         |
-| v0.9         | Yes       | Default `basicCatalog` for v0.9 is registered.                                                                                                                                                                            |
-| v0.9.1       | Yes       | `"version": "v0.9.1"` messages are accepted by `@a2ui/web_core` 0.15.0 and rendered with the v0.9 basic catalog (the surface reports protocol version `v0.9`). The bare form `"0.9.1"` is rejected by the core validator. |
-| v1.0         | Yes       | Default `basicCatalog` for v1.0 is registered.                                                                                                                                                                            |
+| A2UI version | Supported | Notes                                                                                                                                                                                                                       |
+| ------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v0.8         | No        | Not supported. `@a2ui/web_core` can parse v0.8 envelopes, but this renderer ships no v0.8 catalog, so surfaces cannot be created.                                                                                           |
+| v0.9         | Yes       | Default `basicCatalog` for v0.9 is registered.                                                                                                                                                                              |
+| v0.9.1       | Yes       | `"version": "v0.9.1"` messages are accepted by `@a2ui/web_core` 0.17.0 and rendered with the v0.9 basic catalog (the surface reports protocol version `v0.9.1`). The bare form `"0.9.1"` is rejected by the core validator. |
+| v1.0         | Yes       | Default `basicCatalog` for v1.0 is registered.                                                                                                                                                                              |
 
 Messages must carry a `version` field (`"v0.9"`, `"v0.9.1"` or `"1.0"`). The
 session registers the v1.0 and v0.9 basic catalogs by default; pass
@@ -230,11 +230,13 @@ pnpm lint
 Tests run in headless Chrome (QUnit via testem).
 
 The test app also runs A2UI's framework adapter conformance suites, the cases
-`@a2ui/lit` and `@a2ui/react` run: `conformance/core/adapter_conformance.yaml`
-and `conformance/core/accessibility.yaml`, rendered through `<A2uiSurface>`
-(`packages/test-app/tests/conformance`). They're pinned to the A2UI commit
-that published the `@a2ui/web_core` version this repo depends on. Every case
-passes; a case that doesn't goes in `KNOWN_GAPS` with its reason. When you bump
+`@a2ui/lit` and `@a2ui/react` run: `conformance/core/adapter_conformance.yaml`,
+`conformance/core/accessibility.yaml` and
+`conformance/adapter/adapter_conformance_v0_9.yaml`, rendered through
+`<A2uiSurface>` (`packages/test-app/tests/conformance`). They're pinned to the
+A2UI commit that published the `@a2ui/web_core` version this repo depends on.
+A case that doesn't pass goes in `KNOWN_GAPS` with its reason; the only one is
+the TextField `hints` check, which `@a2ui/lit` skips too. When you bump
 `@a2ui/web_core`, update `COMMIT` in `scripts/sync-conformance.py` and run it
 (it needs Python 3 with PyYAML):
 
