@@ -22,7 +22,7 @@ editor and shareable links.
 | ------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | v0.8         | No        | Not supported. `@a2ui/web_core` can parse v0.8 envelopes, but this renderer ships no v0.8 catalog, so surfaces cannot be created.                                                                                           |
 | v0.9         | Yes       | Default `basicCatalog` for v0.9 is registered.                                                                                                                                                                              |
-| v0.9.1       | Yes       | `"version": "v0.9.1"` messages are accepted by `@a2ui/web_core` 0.17.0 and rendered with the v0.9 basic catalog (the surface reports protocol version `v0.9.1`). The bare form `"0.9.1"` is rejected by the core validator. |
+| v0.9.1       | Yes       | `"version": "v0.9.1"` messages are accepted by `@a2ui/web_core` 0.18.0 and rendered with the v0.9 basic catalog (the surface reports protocol version `v0.9.1`). The bare form `"0.9.1"` is rejected by the core validator. |
 | v1.0         | Yes       | Default `basicCatalog` for v1.0 is registered.                                                                                                                                                                              |
 
 Messages must carry a `version` field (`"v0.9"`, `"v0.9.1"` or `"1.0"`). The

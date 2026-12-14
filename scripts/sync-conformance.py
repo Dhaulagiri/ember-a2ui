@@ -17,9 +17,9 @@ import urllib.request
 
 import yaml
 
-# chore(release): prepare Dart, Swift, Python, and npm releases (#4485), which
-# published @a2ui/web_core 0.17.0.
-COMMIT = "f30d0c1b"
+# release(npm): prepare npm package releases (#4746), which
+# published @a2ui/web_core 0.18.0.
+COMMIT = "242488183b11647f6d1b3c1e5be04def487b254a"
 REPO = "google/A2UI"
 SUITES = {
     "adapter": "conformance/core/adapter_conformance.yaml",
