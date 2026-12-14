@@ -2,7 +2,7 @@
 // (Apache-2.0). Don't edit; run the script.
 export const source = {
   "repo": "google/A2UI",
-  "commit": "f30d0c1b",
+  "commit": "242488183b11647f6d1b3c1e5be04def487b254a",
   "files": {
     "adapter": "conformance/core/adapter_conformance.yaml",
     "accessibility": "conformance/core/accessibility.yaml",
